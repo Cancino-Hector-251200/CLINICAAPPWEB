@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panel Doctor</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<!-- ICONOS -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+
+body{
+margin:0;
+background:#f4f6f9;
+font-family: 'Poppins', sans-serif;
+}
+
+/* SIDEBAR */
+.sidebar{
+width:240px;
+height:100vh;
+background:#4db6ac;
+position:fixed;
+color:white;
+padding-top:20px;
+transition:0.3s;
+z-index:1000;
+}
+
+.sidebar h4{
+text-align:center;
+font-weight:bold;
+}
+
+.sidebar a{
+display:block;
+color:white;
+padding:12px 20px;
+text-decoration:none;
+transition:0.3s;
+}
+
+.sidebar a:hover{
+background:#00838f;
+}
+
+/* OVERLAY */
+.overlay{
+display:none;
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.4);
+z-index:999;
+}
+
+.overlay.active{
+display:block;
+}
+
+/* CONTENIDO */
+.content{
+margin-left:240px;
+padding:30px;
+transition:0.3s;
+}
+
+/* TOPBAR */
+.topbar{
+display:flex;
+justify-content:space-between;
+align-items:center;
+flex-wrap:wrap;
+gap:10px;
+}
+
+.topbar-left{
+display:flex;
+align-items:center;
+gap:10px;
+}
+
+.top-right{
+display:flex;
+align-items:center;
+gap:20px;
+}
+
+/* BOTÓN MENÚ */
+.btn-menu{
+background:none;
+border:none;
+font-size:22px;
+cursor:pointer;
+display:none;
+}
+
+/* NOTIFICACION */
+.notificacion{
+font-size:20px;
+cursor:pointer;
+background:white;
+padding:10px;
+border-radius:50%;
+box-shadow:0 2px 8px rgba(0,0,0,0.1);
+}
+
+/* TARJETAS */
+.tarjeta{
+padding:20px;
+border-radius:12px;
+box-shadow:0 4px 15px rgba(0,0,0,0.1);
+}
+
+.verde{
+border-left:6px solid #4db6ac;
+}
+
+.naranja{
+border-left:6px solid #ff9800;
+}
+
+/* ACTIVIDAD */
+.actividad{
+border-radius:12px;
+box-shadow:0 4px 15px rgba(0,0,0,0.1);
+}
+
+/* NOTIFICACIÓN TOAST */
+.mensaje-noti{
+position:fixed;
+top:20px;
+right:20px;
+background:#4db6ac;
+color:white;
+padding:15px 20px;
+border-radius:10px;
+box-shadow:0 4px 10px rgba(0,0,0,0.2);
+display:none;
+z-index:9999;
+font-weight:500;
+max-width:calc(100% - 40px);
+animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn{
+from{ opacity:0; transform:translateY(-10px); }
+to{ opacity:1; transform:translateY(0); }
+}
+
+/* RESPONSIVE */
+@media (max-width:768px){
+
+.btn-menu{
+display:block;
+}
+
+.sidebar{
+left:-260px;
+width:250px;
+}
+
+.sidebar.active{
+left:0;
+}
+
+.content{
+margin-left:0;
+padding:15px;
+}
+
+.topbar h2{
+font-size:1.2rem;
+}
+
+/* Nombre usuario oculto en móvil pequeño */
+.user span{
+display:none;
+}
+
+/* Tarjetas en columna completa en móvil */
+.col-md-6{
+width:100%;
+margin-bottom:15px;
+}
+
+}
+
+@media (max-width:400px){
+
+.topbar h2{
+font-size:1rem;
+}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<!-- OVERLAY -->
+<div class="overlay" id="overlay"></div>
+
+<!-- SIDEBAR -->
+<div class="sidebar" id="sidebar">
+
+<h4 class="text-center">ClinicApp</h4>
+<hr>
+
+<a href="inicio.html"><i class="fa fa-home"></i> Inicio</a>
+<a href="Citas_Solicitadas.html"><i class="fa fa-calendar"></i> Citas</a>
+<a href="AgragarHora.html"><i class="fa fa-clock"></i> Horarios</a>
+<a href="Info_personal.html"><i class="fa fa-user-md"></i> Información</a>
+<a href="PerfilDoc.html"><i class="fa fa-user"></i> Perfil</a>
+<a href="../login.html" class="text-danger"><i class="fa fa-sign-out-alt"></i> Cerrar sesión</a>
+
+</div>
+
+<!-- CONTENIDO -->
+<div class="content">
+
+<!-- TOP BAR -->
+<div class="topbar">
+
+<div class="topbar-left">
+<button id="btnMenu" class="btn-menu">
+<i class="fa fa-bars"></i>
+</button>
+<h2>Panel del Doctor</h2>
+</div>
+
+<div class="top-right">
+<i class="fa fa-bell notificacion"></i>
+<div class="user">
+<span>Dr. Usuario</span>
+</div>
+</div>
+
+</div>
+
+<!-- MENSAJE DE NOTIFICACIÓN -->
+<div id="mensajeNoti" class="mensaje-noti">
+Tienes nuevas citas pendientes
+</div>
+
+<!-- TARJETAS -->
+<div class="row mt-4">
+
+<div class="col-md-6 mb-3">
+<div class="card tarjeta verde">
+<h6>CITAS PARA HOY</h6>
+<h2>0</h2>
+</div>
+</div>
+
+<div class="col-md-6 mb-3">
+<div class="card tarjeta naranja">
+<h6>PENDIENTES</h6>
+<h2>1</h2>
+</div>
+</div>
+
+</div>
+
+<!-- ACTIVIDAD -->
+<div class="card mt-2 p-3 actividad">
+<h5>Actividad Reciente</h5>
+<p>Cita pendiente - 15/03/2026</p>
+</div>
+
+</div>
+
+<script>
+
+// MENÚ
+const btnMenu = document.getElementById("btnMenu");
+const sidebar = document.getElementById("sidebar");
+const overlay = document.getElementById("overlay");
+
+btnMenu.addEventListener("click", () => {
+sidebar.classList.toggle("active");
+overlay.classList.toggle("active");
+});
+
+overlay.addEventListener("click", () => {
+sidebar.classList.remove("active");
+overlay.classList.remove("active");
+});
+
+// CAMPANA
+const campana = document.querySelector(".notificacion");
+const mensaje = document.getElementById("mensajeNoti");
+
+campana.addEventListener("click", function() {
+mensaje.style.display = "block";
+setTimeout(() => { mensaje.style.display = "none"; }, 3000);
+});
+
+</script>
+
+</body>
+</html>
